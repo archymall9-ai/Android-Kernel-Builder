@@ -179,18 +179,19 @@ jobs:
           echo "ARCH=$ARCH" >> $GITHUB_OUTPUT
           echo "args=$args" >> $GITHUB_OUTPUT
 
-      - name: "😋 Setup ReSukiSU"
+      - name: "😋 Setup SukiSU Nova"
         working-directory: ${{ env.KERNEL_NAME }}
         env:
           arch: ${{ steps.generate-args.outputs.ARCH }}
         if: ${{ env.withKernelSU == 'true' }}
         run: |
-          rm -rf "./KernelSU" "./drivers/kernelsu"
+          rm -rf "./SukiSU-Nova" "./KernelSU" "./drivers/kernelsu"
 
-          curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/main/kernel/setup.sh" | bash -s main
+          git clone --depth=1 --branch main https://github.com/SukiSU-Nova/SukiSU-Nova.git SukiSU-Nova
+          ln -s ../SukiSU-Nova/kernel ./drivers/kernelsu
 
           DEFCONFIG_PATH="arch/${{ env.arch }}/configs/${{ env.DEFCONFIG_NAME }}"
-          for cfg in CONFIG_KSU=y CONFIG_KPROBES=y CONFIG_HAVE_KPROBES=y CONFIG_KPROBE_EVENTS=y; do
+          for cfg in CONFIG_KSU=y CONFIG_KPROBES=y; do
             grep -q "^${cfg}" "$DEFCONFIG_PATH" || echo "$cfg" >> "$DEFCONFIG_PATH"
           done
 
